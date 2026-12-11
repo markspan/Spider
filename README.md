@@ -39,6 +39,29 @@ python -m spider3d
 
 `pip install .` also installs a `spider3d` command.
 
+### Standalone programs (no Python needed)
+
+The [Build executables](.github/workflows/build.yml) workflow compiles
+spider3d with [Nuitka](https://nuitka.net) into `Spider3D-windows-x64.exe`
+and a `Spider3D.app` for macOS (Apple chip and Intel). Start it from the
+*Actions* tab with *Run workflow* and download the results from the run's
+page, or push a tag such as `v2.0.0` to attach them to a release.
+
+The programs are not code-signed. Windows SmartScreen may warn on first start
+(*More info → Run anyway*). On macOS, right-click `Spider3D.app` and choose
+*Open*, or run `xattr -dr com.apple.quarantine Spider3D.app` once.
+
+To build one locally, run this in the project folder (Windows needs Visual
+Studio's C++ tools, macOS the Xcode command line tools):
+
+```powershell
+pip install nuitka zstandard PySide6 numpy
+```
+
+```powershell
+python packaging/build.py
+```
+
 ## Controls
 
 | Input | Action |
