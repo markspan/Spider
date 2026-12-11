@@ -64,7 +64,8 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then
             ./dist/Spider3D.exe --help
           else
-            ./dist/Spider3D.app/Contents/MacOS/* --help
+            # packaging/build.py names it Spider3DApp (see MAC_EXECUTABLE).
+            ./dist/Spider3D.app/Contents/MacOS/Spider3DApp --help
           fi
 
       - name: Package

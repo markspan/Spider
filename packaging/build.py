@@ -17,6 +17,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / 'dist'
 NAME = 'Spider3D'
+# The executable inside the macOS bundle.  It sits next to the package's data
+# folder 'spider3d', and macOS ignores case, so it must not be called Spider3D.
+MAC_EXECUTABLE = 'Spider3DApp'
 
 
 def version():
@@ -37,7 +40,7 @@ def nuitka_command(output_dir):
         '--include-package-data=spider3d',   # the GLSL shaders
         '--nofollow-import-to=pytest,tests',
         f'--output-dir={output_dir}',
-        f'--output-filename={NAME}',
+        f'--output-filename={MAC_EXECUTABLE if sys.platform == "darwin" else NAME}',
         f'--product-name={NAME}',
         f'--product-version={version()}',
         f'--file-version={version()}',
