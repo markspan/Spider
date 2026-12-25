@@ -160,6 +160,5 @@ original's.
 ## The earlier 2D version
 
 [`classic/`](classic/README.md) holds the first Python version, a close port of
-the Flash file. It is independent of `spider3d`; run `python spider.py` inside
-that folder. **Its `assets/` folder contains Tomas Eriksson's original
-artwork.** Ask the rights holder before sharing or publishing it.
+the Flash file. It is independent of `spider3d`. It needs Tomas Eriksson's
+original artwork, which is not included here, so it does not start as it is.

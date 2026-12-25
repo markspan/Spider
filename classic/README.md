@@ -6,7 +6,9 @@ sharing or publishing this port.
 
 ## Run
 
-Needs Python 3.9 or newer.
+Needs Python 3.9 or newer, and the original artwork in an `assets/` folder next
+to `spider.py`. The artwork is not included here; without it the program does
+not start.
 
 ```powershell
 pip install PySide6
@@ -42,7 +44,7 @@ python spider.py --background C:\path\to\picture.jpg
 - `creature.py`: the simulation (leg inverse kinematics, gait, hunting,
   jumping). No GUI code.
 - `spider.py`: drawing, settings panel and input.
-- `assets/`: the bitmaps extracted from the SWF.
+- `assets/`: the bitmaps extracted from the SWF (not included).
 
 ## Differences from the Flash file
 
