@@ -90,13 +90,14 @@ def main(argv=None):
         return _headless(args, settings)
 
     from .sim.world import World
-    from .ui.window import SpiderView
+    from .ui.window import MainWindow, SpiderView
 
     view = SpiderView(World(settings, seed=args.seed), settings, args.quality)
+    window = MainWindow(view)
     if args.fullscreen:
         view.toggle_full_screen()
     else:
-        view.show()
+        window.show()
     status = app.exec()
     if view.error is not None:
         message = f'The 3D view could not start:\n\n{view.error}'

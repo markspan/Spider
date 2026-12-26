@@ -1,10 +1,10 @@
-"""The main widget: renders every frame and hosts the overlay widgets."""
+"""The main window, and the view that renders every frame inside it."""
 import time
 from pathlib import Path
 
 from PySide6.QtCore import QElapsedTimer, QStandardPaths, Qt, QTimer
 from PySide6.QtOpenGLWidgets import QOpenGLWidget
-from PySide6.QtWidgets import QLabel, QPushButton
+from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
 
 from ..render.offscreen import surface_format
 from ..render.quality import AutoQuality
@@ -21,18 +21,49 @@ HINT_CONTROL = ('Arrows: walk and turn  ·  Hold Space, release: leap  ·  '
                 'G: spin  ·  C: leave user control')
 
 
+class MainWindow(QWidget):
+    """The top-level window, filled by a :class:`SpiderView`.
+
+    The view must not be the top-level window itself.  If Qt has to resize
+    such a window while it opens, as when it does not fit the screen, it shows
+    the overlay upside down on black instead of the view (seen in Qt 6.8-6.12).
+    """
+
+    SIZE = (1280, 800)
+    #: Room to leave on the screen for the title bar and borders.
+    MARGIN = (40, 80)
+
+    def __init__(self, view):
+        """Hold ``view``, at a size that fits the screen."""
+        super().__init__()
+        self.setWindowTitle('spider3d')
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(view)
+        view.setFocus()
+        screen = self.screen().availableGeometry()
+        width, height = (min(wanted, available - margin)
+                         for wanted, available, margin in zip(
+                             self.SIZE, (screen.width(), screen.height()),
+                             self.MARGIN))
+        self.resize(width, height)
+        self.move(screen.x() + (screen.width() - width) // 2,
+                  screen.y() + (screen.height() - height) // 4)
+
+
 class SpiderView(QOpenGLWidget):
-    """Interactive view of a :class:`~spider3d.sim.world.World`."""
+    """Interactive view of a :class:`~spider3d.sim.world.World`.
+
+    Show it in a :class:`MainWindow`.
+    """
 
     def __init__(self, world, settings, quality='auto'):
         """Show ``world``; ``quality`` is a preset name or ``'auto'``."""
         super().__init__()
         self.setFormat(surface_format())
-        self.setWindowTitle('spider3d')
         self.setStyleSheet(STYLE)
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.resize(1280, 800)
 
         self.world = world
         self.settings = settings
@@ -124,11 +155,12 @@ class SpiderView(QOpenGLWidget):
 
     def toggle_full_screen(self):
         """Switch full screen, hiding the overlay while in it."""
-        if self.isFullScreen():
-            self.showNormal()
+        window = self.window()
+        if window.isFullScreen():
+            window.showNormal()
             self.set_overlay_visible(True)
         else:
-            self.showFullScreen()
+            window.showFullScreen()
             self.set_overlay_visible(False)
 
     def choose_quality(self, name):
@@ -162,7 +194,7 @@ class SpiderView(QOpenGLWidget):
             self.renderer = Renderer(self.context().extraFunctions())
         except Exception as error:     # reported by the application
             self.error = error
-            QTimer.singleShot(0, self.close)
+            QTimer.singleShot(0, self.window().close)
             return
         self._apply_quality(self.requested_quality)
         self._last = self._clock.nsecsElapsed()
@@ -263,7 +295,7 @@ class SpiderView(QOpenGLWidget):
         if key in (Qt.Key.Key_Tab, Qt.Key.Key_O):
             self.toggle_panel()
         elif key == Qt.Key.Key_F11 or (key == Qt.Key.Key_Escape
-                                       and self.isFullScreen()):
+                                       and self.window().isFullScreen()):
             self.toggle_full_screen()
         elif key == Qt.Key.Key_Escape:
             self.panel.hide()
